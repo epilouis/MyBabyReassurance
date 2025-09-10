@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>You Are Not Alone — A Scrapbook</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    .font-cursive { font-family: 'Dancing Script', cursive; }
+    /* Typewriter effect */
+    .typewriter {
+      overflow: hidden;
+      border-right: .15em solid #d946ef;
+      white-space: nowrap;
+      margin: 0 auto;
+      letter-spacing: .05em;
+      animation: typing 3s steps(40, end), blink-caret .75s step-end infinite;
+    }
+    @keyframes typing { from { width: 0 } to { width: 100% } }
+    @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: #d946ef } }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-pink-200 via-purple-200 to-pink-300 font-cursive text-purple-900 p-6">
+
+  <div class="max-w-4xl mx-auto">
+    <!-- Header -->
+   <header class="flex flex-col items-center justify-center py-10 text-center gap-4">
+  <div>
+    <h1 class="text-3xl font-bold text-purple-900">You will always have me baby</h1>
+    <p class="text-purple-700 text-lg mt-2">
+      A small scrapbook of things I want you to hear from me. Click any card to open a note.
+      Scroll first before you read the surprise note.
+    </p>
+    <div class="flex justify-center gap-3 mt-4">
+<button id="randomBtn" disabled class="bg-purple-500 text-white font-bold py-2 px-4 rounded-full shadow-md opacity-50 cursor-not-allowed">
+  Surprise note
+</button>
+
+    </div>
+  </div>
+</header>
+
+
+    <!-- Scrapbook Grid -->
+    <main class="mt-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" id="grid">
+        <!-- Cards injected by JS -->
+      </div>
+    </main>
+
+
+    <footer class="mt-8 text-center text-purple-700">Made with my love — I'm always here for you, my baby💌.</footer>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal hidden fixed inset-0 bg-black/50 flex items-center justify-center" id="modal">
+    <div class="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-2xl max-w-lg w-full relative">
+      <button class="absolute right-3 top-3 bg-white shadow px-2 py-1 rounded-md" id="closeBtn">✕</button>
+      <h2 id="noteTitle" class="text-xl font-bold mb-2"></h2>
+      <p id="noteBody" class="text-purple-900 leading-relaxed"></p>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop src=""></audio>
+<script>
+(() => {
+  // --- NOTES ---
+   const notes = [
+  {title:'I saw your efforts and struggle', body:`Don't let them decide your worth. I saw your efforts and struggle. Remember when you made them a name tag?? That's an effort to prove you care for them. 
+  You made them feel important. And they just betrayed you. It's not your fault baby. You are not the problem.`},
+  {title:'You are strong', body:`Look how beautiful your smile is. You are more beautiful when you smile. Don't let them get to you baby. I don't want you to lose your smile just because of what they said behind your back.
+  You worth more than their words. I know you can get through this. I believe in you baby.`},
+  {title:'Your companion who always believes in you.', body:`Always remember that I'm here for you always. I'm the one who will stand up for you when you can't. 
+  I'm the one who will always believe in you. I will the one who will clap first when you achieved something. I will be your best friend who will make you feel safe.`},
+  {title:'Look how beautiful you are my baby', body:`This is what they see in school? I envy them because they get to see how beautiful you are, and yet they still have something bad to say about you. They just don’t see the value you have and the goodness you bring. They’re too naive to realize they just lost a beautiful and true friend.`, video:"video.mp4"},
+  {title:'My beautiful baby preparing herself for school', body:`This is how you prepare for school — to look presentable to others. You live in a world where people will always have something to say. Just keep doing that, keep making yourself even more beautiful. Make them regret what they’ve lost — not just a beautiful friend, but a friend who would have supported them no matter what. You deserve so much more, baby. Don’t waste your energy on people like that.`, video:"video (2).mp4"    },
+  {title:'Remember your child version', body:`Your child version would be so sad if she saw you feeling this way. She would be mad at those people who don’t value you. Make her proud, baby. Cut them off from your life — you deserve so, so much more. Don’t stay in an environment that won’t value you, respect you, or that will doubt you. Make your younger self proud.`}
+
+];
+
+  const surpriseNote = {
+    title: "Surprise note",
+    body:  "Hi baby, good morning! I hope you had a good rest. I want to make your day better and let you know how truly proud I am of you, baby. I hate those people who try to make you sad. You know, it even hurts me a little when others say bad things about you. They don’t know how you make me feel. How can someone as hardworking and kind as you be treated like that? They don’t know the struggles you’ve faced. They don’t even know your full story. Even I didn’t know your full story at first. But I see how hard you’re trying, baby, to be better every day. They have no right to say those things to you. I want you to feel loved and appreciated. Let them be; it’s not worth our energy. Say whatever they want to say—I know you’re a strong girl, baby. Just remember, I’m always here for you. Your best friend forever and the man who will love you until his last breath. Your heart is too kind for people who don’t appreciate you. You deserve better treatment. I love you always, my baby Ionah. 💌"
+
+    
+  };
+
+  // --- DOM refs ---
+  const grid = document.getElementById('grid');
+  const modal = document.getElementById('modal');
+  const noteTitle = document.getElementById('noteTitle');
+  const noteBody = document.getElementById('noteBody');
+  const closeBtn = document.getElementById('closeBtn');
+  const bgMusic = document.getElementById('bgMusic');
+  const randomBtn = document.getElementById('randomBtn');
+
+  // --- opened tracking ---
+  const opened = new Array(notes.length).fill(false);
+  function markOpened(i){
+    if (!opened[i]) {
+      opened[i] = true;
+      updateSurpriseButton();
+    }
+  }
+  function updateSurpriseButton(){
+    const allOpened = opened.every(Boolean);
+    randomBtn.disabled = !allOpened;
+    if (allOpened) {
+      randomBtn.classList.remove('opacity-50','cursor-not-allowed');
+      randomBtn.classList.add('ring-2','ring-pink-400','shadow-lg','animate-pulse');
+    } else {
+      randomBtn.classList.add('opacity-50','cursor-not-allowed');
+      randomBtn.classList.remove('ring-2','ring-pink-400','shadow-lg','animate-pulse');
+    }
+  }
+  updateSurpriseButton();
+
+  // --- card builder ---
+  function createCard(note, i){
+    const el = document.createElement('div');
+    el.className = 'card bg-pink-100 border-2 border-pink-400 rounded-2xl shadow-xl p-4 text-center transform transition hover:scale-105 hover:shadow-2xl';
+    el.dataset.index = i;
+
+    if (note.video) {
+      el.innerHTML = `
+        <div class="photo bg-pink-50 border-4 border-purple-400 rounded-xl p-2 shadow-md w-full">
+          <video class="scrap-video w-full rounded-lg" muted playsinline autoplay loop preload="auto" style="pointer-events:none;">
+            <source src="${note.video}" type="video/mp4">
+          </video>
+        </div>
+        <div class="caption mt-2 font-bold text-purple-700">${note.title}</div>
+        <div class="sub text-sm text-purple-500">Click to open</div>
+      `;
+    } else {
+      el.innerHTML = `
+        <div class="photo bg-pink-50 border-4 border-purple-400 rounded-xl p-2 shadow-md w-full">
+          <img src="HERPIC (${i+1}).jpeg" alt="Photo ${i+1}" class="w-full rounded-lg">
+        </div>
+        <div class="caption mt-2 font-bold text-purple-700">${note.title}</div>
+        <div class="sub text-sm text-purple-500">Click to open</div>
+      `;
+    }
+
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      openNote(i);
+      markOpened(i);
+    });
+
+    return el;
+  }
+
+  // --- Typewriter (show first few chars, then reveal full) ---
+  // --- Typewriter (type entire text smoothly) ---
+function typewriterEffect(element, text, speed = 40) {
+  element.textContent = "";
+  let index = 0;
+
+  function type() {
+    if (index < text.length) {
+      element.textContent += text.charAt(index);
+      index++;
+      setTimeout(type, speed);
+    }
+  }
+
+  type();
+}
+
+
+  // --- open note modal ---
+  function openNote(i, isSurprise = false){
+    let n = isSurprise ? surpriseNote : notes[i];
+
+    noteTitle.textContent = n.title || '';
+    noteBody.innerHTML = '';
+
+    if (isSurprise) {
+      const span = document.createElement('span');
+      span.className = 'whitespace-pre-wrap text-purple-900 leading-relaxed';
+      noteBody.appendChild(span);
+      typewriterEffect(span, n.body || '', 50, 10); // show 10 chars then reveal
+    } else {
+      noteBody.textContent = n.body || '';
+    }
+
+    modal.classList.remove('hidden');
+    document.querySelectorAll('.scrap-video').forEach(v => v.pause());
+  }
+
+  // --- close modal ---
+  function closeNote(){
+    modal.classList.add('hidden');
+  }
+
+  // --- build grid ---
+  notes.forEach((n,i) => grid.appendChild(createCard(n,i)));
+
+  // --- observe videos ---
+  const videos = document.querySelectorAll('.scrap-video');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.play().catch(()=>{});
+      else entry.target.pause();
+    });
+  }, { threshold: 0.5 });
+  videos.forEach(video => observer.observe(video));
+
+  // --- music ---
+  bgMusic.src = "bg.mp3";
+  let musicStarted = false;
+  window.addEventListener("scroll", () => {
+    if (!musicStarted) {
+      bgMusic.currentTime = 9;
+      bgMusic.play().catch(()=>{});
+      musicStarted = true;
+    }
+  }, { once: true });
+
+  // --- handlers ---
+  randomBtn.addEventListener('click', () => {
+    if (randomBtn.disabled) return;
+    openNote(null, true);
+  });
+  closeBtn.addEventListener('click', closeNote);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeNote(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNote(); });
+
+  updateSurpriseButton();
+})();
+</script>
+
+
+</body>
+</html>
