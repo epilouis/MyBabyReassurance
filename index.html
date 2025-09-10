@@ -229,6 +229,19 @@ function typewriterEffect(element, text, speed = 40) {
 
   updateSurpriseButton();
 })();
+let musicStarted = false;
+
+function startMusic() {
+  if (!musicStarted) {
+    bgMusic.currentTime = 9;
+    bgMusic.play().catch(err => console.log("Audio blocked:", err));
+    musicStarted = true;
+  }
+}
+
+// Start music on first click of any card
+grid.addEventListener('click', () => startMusic(), { once: true });
+
 </script>
 
 
